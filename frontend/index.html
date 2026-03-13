@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistem CRUD Data KTP</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        :root {
+            --bg:        #0d1117;
+            --surface:   #161b22;
+            --surface2:  #21262d;
+            --border:    #30363d;
+            --accent:    #2ea043;
+            --accent2:   #238636;
+            --red:       #da3633;
+            --yellow:    #d29922;
+            --blue:      #1f6feb;
+            --text:      #e6edf3;
+            --muted:     #8b949e;
+            --radius:    10px;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            padding: 24px 16px 48px;
+        }
+
+        /* ── HEADER ── */
+        .header {
+            max-width: 1100px;
+            margin: 0 auto 32px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid var(--border);
+        }
+        .header-icon {
+            width: 48px; height: 48px;
+            background: linear-gradient(135deg, #2ea043, #1f6feb);
+            border-radius: 12px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 22px;
+        }
+        .header h1 { font-size: 22px; font-weight: 800; }
+        .header p  { font-size: 13px; color: var(--muted); margin-top: 2px; }
+
+        /* ── LAYOUT ── */
+        .main { max-width: 1100px; margin: 0 auto; display: grid; gap: 24px; }
+
+        /* ── CARD ── */
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            overflow: hidden;
+        }
+        .card-header {
+            padding: 16px 20px;
+            border-bottom: 1px solid var(--border);
+            display: flex; align-items: center; gap: 10px;
+        }
+        .card-header h2 { font-size: 15px; font-weight: 700; }
+        .card-header span { font-size: 18px; }
+        .card-body { padding: 20px; }
+
+        /* ── FORM ── */
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 14px;
+        }
+        .form-group { display: flex; flex-direction: column; gap: 6px; }
+        .form-group.full { grid-column: 1 / -1; }
+        label {
+            font-size: 12px; font-weight: 600;
+            color: var(--muted); letter-spacing: .5px; text-transform: uppercase;
+        }
+        input, select, textarea {
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            color: var(--text);
+            font-family: inherit;
+            font-size: 14px;
+            padding: 10px 12px;
+            outline: none;
+            transition: border-color .2s, box-shadow .2s;
+        }
+        input:focus, select:focus {
+            border-color: var(--blue);
+            box-shadow: 0 0 0 3px rgba(31,111,235,.15);
+        }
+        select option { background: var(--surface2); }
+
+        /* ── BUTTONS ── */
+        .btn {
+            display: inline-flex; align-items: center; gap: 7px;
+            padding: 10px 18px; border-radius: var(--radius);
+            font-family: inherit; font-size: 14px; font-weight: 600;
+            border: none; cursor: pointer; transition: all .15s;
+        }
+        .btn:active { transform: scale(.97); }
+        .btn-primary  { background: var(--accent);  color: #fff; }
+        .btn-primary:hover  { background: var(--accent2); }
+        .btn-secondary{ background: var(--surface2); color: var(--text); border: 1px solid var(--border); }
+        .btn-secondary:hover { background: var(--border); }
+        .btn-danger   { background: rgba(218,54,51,.15); color: #f85149; border: 1px solid rgba(218,54,51,.3); padding: 6px 12px; font-size: 12px; }
+        .btn-danger:hover   { background: rgba(218,54,51,.25); }
+        .btn-warning  { background: rgba(210,153,34,.15); color: #e3b341; border: 1px solid rgba(210,153,34,.3); padding: 6px 12px; font-size: 12px; }
+        .btn-warning:hover  { background: rgba(210,153,34,.25); }
+        .btn-actions  { display: flex; gap: 6px; }
+        .form-actions { display: flex; gap: 10px; margin-top: 18px; flex-wrap: wrap; }
+
+        /* ── TABLE ── */
+        .table-wrap { overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+        thead th {
+            background: var(--surface2);
+            color: var(--muted);
+            font-size: 11px; font-weight: 700;
+            letter-spacing: .6px; text-transform: uppercase;
+            padding: 10px 14px; text-align: left;
+            border-bottom: 1px solid var(--border);
+        }
+        tbody tr { border-bottom: 1px solid var(--border); transition: background .1s; }
+        tbody tr:last-child { border-bottom: none; }
+        tbody tr:hover { background: var(--surface2); }
+        td { padding: 12px 14px; vertical-align: middle; }
+        .badge {
+            display: inline-block;
+            padding: 3px 10px; border-radius: 20px;
+            font-size: 11px; font-weight: 600;
+        }
+        .badge-blue   { background: rgba(31,111,235,.15); color: #79c0ff; }
+        .badge-pink   { background: rgba(255,121,198,.15); color: #ff79c6; }
+        .empty-state {
+            text-align: center; padding: 48px 16px;
+            color: var(--muted); font-size: 14px;
+        }
+        .empty-state div { font-size: 40px; margin-bottom: 12px; }
+
+        /* ── TOAST ── */
+        #toast-container {
+            position: fixed; top: 20px; right: 20px;
+            z-index: 1000; display: flex; flex-direction: column; gap: 8px;
+        }
+        .toast {
+            display: flex; align-items: center; gap: 10px;
+            padding: 12px 16px; border-radius: 10px;
+            font-size: 13.5px; font-weight: 500;
+            min-width: 280px; max-width: 360px;
+            animation: slideIn .25s ease;
+            box-shadow: 0 4px 20px rgba(0,0,0,.4);
+        }
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(40px); }
+            to   { opacity: 1; transform: translateX(0); }
+        }
+        .toast-success { background: #1a2e1a; border: 1px solid var(--accent);  color: #7ee787; }
+        .toast-error   { background: #2d1a1a; border: 1px solid var(--red);     color: #ff7b72; }
+        .toast-info    { background: #1a2040; border: 1px solid var(--blue);    color: #79c0ff; }
+
+        /* ── MODAL ── */
+        .modal-overlay {
+            display: none; position: fixed; inset: 0;
+            background: rgba(0,0,0,.65); z-index: 500;
+            align-items: center; justify-content: center;
+            backdrop-filter: blur(4px);
+        }
+        .modal-overlay.active { display: flex; }
+        .modal {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 28px; width: 92%; max-width: 540px;
+            animation: modalIn .2s ease;
+        }
+        @keyframes modalIn {
+            from { opacity: 0; transform: scale(.95) translateY(10px); }
+            to   { opacity: 1; transform: scale(1) translateY(0); }
+        }
+        .modal-header {
+            display: flex; align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px;
+        }
+        .modal-header h3 { font-size: 16px; font-weight: 700; }
+        .modal-close {
+            background: none; border: none; color: var(--muted);
+            font-size: 20px; cursor: pointer; padding: 4px;
+            line-height: 1; border-radius: 6px;
+        }
+        .modal-close:hover { color: var(--text); background: var(--surface2); }
+
+        /* ── STATS ── */
+        .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+        .stat-card {
+            background: var(--surface2); border: 1px solid var(--border);
+            border-radius: 10px; padding: 16px;
+            text-align: center;
+        }
+        .stat-card .num { font-size: 28px; font-weight: 800; margin-bottom: 4px; }
+        .stat-card .lbl { font-size: 11px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: .5px; }
+        .stat-card.green .num { color: #7ee787; }
+        .stat-card.blue  .num { color: #79c0ff; }
+        .stat-card.pink  .num { color: #ff79c6; }
+
+        #editId { display: none; }
+        .spinner { display: inline-block; width: 14px; height: 14px; border: 2px solid #fff4; border-top-color: #fff; border-radius: 50%; animation: spin .6s linear infinite; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+    </style>
+</head>
+<body>
+
+<div id="toast-container"></div>
+
+<!-- ── MODAL EDIT ── -->
+<div class="modal-overlay" id="editModal">
+    <div class="modal">
+        <div class="modal-header">
+            <h3>✏️ Edit Data KTP</h3>
+            <button class="modal-close" onclick="closeEditModal()">✕</button>
+        </div>
+        <div class="form-grid" id="editFormGrid">
+            <input type="hidden" id="editId">
+            <div class="form-group">
+                <label>Nomor KTP</label>
+                <input type="text" id="editNomorKtp" placeholder="16 digit NIK" maxlength="16">
+            </div>
+            <div class="form-group">
+                <label>Nama Lengkap</label>
+                <input type="text" id="editNamaLengkap" placeholder="Nama sesuai KTP">
+            </div>
+            <div class="form-group full">
+                <label>Alamat</label>
+                <input type="text" id="editAlamat" placeholder="Alamat lengkap">
+            </div>
+            <div class="form-group">
+                <label>Tanggal Lahir</label>
+                <input type="date" id="editTanggalLahir">
+            </div>
+            <div class="form-group">
+                <label>Jenis Kelamin</label>
+                <select id="editJenisKelamin">
+                    <option value="">-- Pilih --</option>
+                    <option value="Laki-laki">Laki-laki</option>
+                    <option value="Perempuan">Perempuan</option>
+                </select>
+            </div>
+        </div>
+        <div class="form-actions">
+            <button class="btn btn-primary" onclick="submitEdit()">💾 Simpan Perubahan</button>
+            <button class="btn btn-secondary" onclick="closeEditModal()">Batal</button>
+        </div>
+    </div>
+</div>
+
+<!-- ── HEADER ── -->
+<div class="header">
+    <div class="header-icon">🪪</div>
+    <div>
+        <h1>Sistem Manajemen Data KTP</h1>
+        <p>CRUD API — Spring Boot + MySQL | Tugas Pemrograman Web</p>
+    </div>
+</div>
+
+<div class="main">
+
+    <!-- ── STATS ── -->
+    <div class="stats">
+        <div class="stat-card green">
+            <div class="num" id="totalKtp">0</div>
+            <div class="lbl">Total KTP</div>
+        </div>
+        <div class="stat-card blue">
+            <div class="num" id="totalLakiLaki">0</div>
+            <div class="lbl">Laki-laki</div>
+        </div>
+        <div class="stat-card pink">
+            <div class="num" id="totalPerempuan">0</div>
+            <div class="lbl">Perempuan</div>
+        </div>
+    </div>
+
+    <!-- ── FORM TAMBAH ── -->
+    <div class="card">
+        <div class="card-header">
+            <span>➕</span>
+            <h2>Tambah Data KTP Baru</h2>
+        </div>
+        <div class="card-body">
+            <div class="form-grid">
+                <div class="form-group">
+                    <label>Nomor KTP (NIK) <span style="color:#f85149">*</span></label>
+                    <input type="text" id="nomorKtp" placeholder="Contoh: 3201234567890001" maxlength="16">
+                </div>
+                <div class="form-group">
+                    <label>Nama Lengkap <span style="color:#f85149">*</span></label>
+                    <input type="text" id="namaLengkap" placeholder="Nama sesuai KTP">
+                </div>
+                <div class="form-group full">
+                    <label>Alamat <span style="color:#f85149">*</span></label>
+                    <input type="text" id="alamat" placeholder="Jl. Contoh No. 1, Kota, Provinsi">
+                </div>
+                <div class="form-group">
+                    <label>Tanggal Lahir <span style="color:#f85149">*</span></label>
+                    <input type="date" id="tanggalLahir">
+                </div>
+                <div class="form-group">
+                    <label>Jenis Kelamin <span style="color:#f85149">*</span></label>
+                    <select id="jenisKelamin">
+                        <option value="">-- Pilih Jenis Kelamin --</option>
+                        <option value="Laki-laki">Laki-laki</option>
+                        <option value="Perempuan">Perempuan</option>
+                    </select>
+                </div>
+            </div>
+            <div class="form-actions">
+                <button class="btn btn-primary" id="btnTambah" onclick="tambahKtp()">
+                    ➕ Tambah KTP
+                </button>
+                <button class="btn btn-secondary" onclick="resetForm()">🔄 Reset</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ── TABEL DATA ── -->
+    <div class="card">
+        <div class="card-header" style="justify-content: space-between;">
+            <div style="display:flex;align-items:center;gap:10px">
+                <span>📋</span>
+                <h2>Daftar Data KTP</h2>
+            </div>
+            <button class="btn btn-secondary" onclick="loadAllKtp()" style="font-size:12px;padding:6px 14px">
+                🔃 Refresh
+            </button>
+        </div>
+        <div class="card-body" style="padding:0">
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Nomor KTP</th>
+                            <th>Nama Lengkap</th>
+                            <th>Alamat</th>
+                            <th>Tgl. Lahir</th>
+                            <th>Jenis Kelamin</th>
+                            <th>Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody id="ktpTableBody">
+                        <tr>
+                            <td colspan="7">
+                                <div class="empty-state">
+                                    <div>⏳</div>
+                                    Memuat data...
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+</div><!-- /.main -->
+
+<script>
+const API_URL = 'http://localhost:8080/ktp';
+
+// ─── TOAST ────────────────────────────────────────────────
+function showToast(message, type = 'info') {
+    const icons = { success: '✅', error: '❌', info: 'ℹ️' };
+    const $toast = $(`
+        <div class="toast toast-${type}">
+            <span>${icons[type]}</span>
+            <span>${message}</span>
+        </div>
+    `);
+    $('#toast-container').append($toast);
+    setTimeout(() => $toast.fadeOut(300, () => $toast.remove()), 3500);
+}
+
+// ─── LOAD ALL KTP ─────────────────────────────────────────
+function loadAllKtp() {
+    const $tbody = $('#ktpTableBody');
+    $tbody.html('<tr><td colspan="7"><div class="empty-state"><div>⏳</div>Memuat data...</div></td></tr>');
+
+    $.ajax({
+        url: API_URL,
+        method: 'GET',
+        contentType: 'application/json',
+        success: function(res) {
+            const data = res.data || [];
+            updateStats(data);
+
+            if (data.length === 0) {
+                $tbody.html('<tr><td colspan="7"><div class="empty-state"><div>📭</div>Belum ada data KTP. Tambahkan data baru di atas!</div></td></tr>');
+                return;
+            }
+
+            let html = '';
+            data.forEach((ktp, idx) => {
+                const badge = ktp.jenisKelamin === 'Laki-laki'
+                    ? '<span class="badge badge-blue">👨 Laki-laki</span>'
+                    : '<span class="badge badge-pink">👩 Perempuan</span>';
+                html += `
+                    <tr>
+                        <td style="color:var(--muted);font-size:12px">${idx + 1}</td>
+                        <td style="font-family:monospace;font-size:13px">${ktp.nomorKtp}</td>
+                        <td style="font-weight:600">${ktp.namaLengkap}</td>
+                        <td style="color:var(--muted);font-size:13px;max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${ktp.alamat}">${ktp.alamat}</td>
+                        <td style="font-size:13px">${formatDate(ktp.tanggalLahir)}</td>
+                        <td>${badge}</td>
+                        <td>
+                            <div class="btn-actions">
+                                <button class="btn btn-warning" onclick="openEditModal(${ktp.id})">✏️ Edit</button>
+                                <button class="btn btn-danger"  onclick="hapusKtp(${ktp.id}, '${ktp.namaLengkap}')">🗑️ Hapus</button>
+                            </div>
+                        </td>
+                    </tr>`;
+            });
+            $tbody.html(html);
+        },
+        error: function(xhr) {
+            const msg = xhr.responseJSON?.message || 'Gagal memuat data KTP.';
+            $tbody.html('<tr><td colspan="7"><div class="empty-state"><div>❌</div>' + msg + '</div></td></tr>');
+            showToast(msg, 'error');
+        }
+    });
+}
+
+function updateStats(data) {
+    const lk = data.filter(k => k.jenisKelamin === 'Laki-laki').length;
+    const pr = data.filter(k => k.jenisKelamin === 'Perempuan').length;
+    $('#totalKtp').text(data.length);
+    $('#totalLakiLaki').text(lk);
+    $('#totalPerempuan').text(pr);
+}
+
+function formatDate(dateStr) {
+    if (!dateStr) return '-';
+    const [y, m, d] = dateStr.split('-');
+    const months = ['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agt','Sep','Okt','Nov','Des'];
+    return `${d} ${months[parseInt(m)-1]} ${y}`;
+}
+
+// ─── TAMBAH KTP ───────────────────────────────────────────
+function tambahKtp() {
+    const payload = {
+        nomorKtp:     $('#nomorKtp').val().trim(),
+        namaLengkap:  $('#namaLengkap').val().trim(),
+        alamat:       $('#alamat').val().trim(),
+        tanggalLahir: $('#tanggalLahir').val(),
+        jenisKelamin: $('#jenisKelamin').val()
+    };
+
+    // Client-side validation
+    if (!payload.nomorKtp || payload.nomorKtp.length !== 16 || !/^\d+$/.test(payload.nomorKtp)) {
+        showToast('Nomor KTP harus berupa 16 digit angka!', 'error'); return;
+    }
+    if (!payload.namaLengkap) { showToast('Nama Lengkap tidak boleh kosong!', 'error'); return; }
+    if (!payload.alamat)      { showToast('Alamat tidak boleh kosong!', 'error'); return; }
+    if (!payload.tanggalLahir){ showToast('Tanggal Lahir tidak boleh kosong!', 'error'); return; }
+    if (!payload.jenisKelamin){ showToast('Jenis Kelamin harus dipilih!', 'error'); return; }
+
+    const $btn = $('#btnTambah');
+    $btn.html('<span class="spinner"></span> Menyimpan...').prop('disabled', true);
+
+    $.ajax({
+        url: API_URL,
+        method: 'POST',
+        contentType: 'application/json',
+        data: JSON.stringify(payload),
+        success: function(res) {
+            showToast(res.message || 'Data KTP berhasil ditambahkan!', 'success');
+            resetForm();
+            loadAllKtp();
+        },
+        error: function(xhr) {
+            const res = xhr.responseJSON;
+            if (res?.data && typeof res.data === 'object') {
+                const errors = Object.values(res.data).join(' | ');
+                showToast(errors, 'error');
+            } else {
+                showToast(res?.message || 'Gagal menambahkan data KTP.', 'error');
+            }
+        },
+        complete: function() {
+            $btn.html('➕ Tambah KTP').prop('disabled', false);
+        }
+    });
+}
+
+function resetForm() {
+    $('#nomorKtp, #namaLengkap, #alamat, #tanggalLahir').val('');
+    $('#jenisKelamin').val('');
+}
+
+// ─── EDIT MODAL ───────────────────────────────────────────
+function openEditModal(id) {
+    $.ajax({
+        url: API_URL + '/' + id,
+        method: 'GET',
+        success: function(res) {
+            const d = res.data;
+            $('#editId').val(d.id);
+            $('#editNomorKtp').val(d.nomorKtp);
+            $('#editNamaLengkap').val(d.namaLengkap);
+            $('#editAlamat').val(d.alamat);
+            $('#editTanggalLahir').val(d.tanggalLahir);
+            $('#editJenisKelamin').val(d.jenisKelamin);
+            $('#editModal').addClass('active');
+        },
+        error: function(xhr) {
+            showToast(xhr.responseJSON?.message || 'Data tidak ditemukan.', 'error');
+        }
+    });
+}
+
+function closeEditModal() {
+    $('#editModal').removeClass('active');
+}
+
+function submitEdit() {
+    const id = $('#editId').val();
+    const payload = {
+        nomorKtp:     $('#editNomorKtp').val().trim(),
+        namaLengkap:  $('#editNamaLengkap').val().trim(),
+        alamat:       $('#editAlamat').val().trim(),
+        tanggalLahir: $('#editTanggalLahir').val(),
+        jenisKelamin: $('#editJenisKelamin').val()
+    };
+
+    if (!payload.nomorKtp || payload.nomorKtp.length !== 16 || !/^\d+$/.test(payload.nomorKtp)) {
+        showToast('Nomor KTP harus berupa 16 digit angka!', 'error'); return;
+    }
+    if (!payload.namaLengkap) { showToast('Nama Lengkap tidak boleh kosong!', 'error'); return; }
+    if (!payload.alamat)      { showToast('Alamat tidak boleh kosong!', 'error'); return; }
+    if (!payload.tanggalLahir){ showToast('Tanggal Lahir tidak boleh kosong!', 'error'); return; }
+    if (!payload.jenisKelamin){ showToast('Jenis Kelamin harus dipilih!', 'error'); return; }
+
+    $.ajax({
+        url: API_URL + '/' + id,
+        method: 'PUT',
+        contentType: 'application/json',
+        data: JSON.stringify(payload),
+        success: function(res) {
+            showToast(res.message || 'Data KTP berhasil diperbarui!', 'success');
+            closeEditModal();
+            loadAllKtp();
+        },
+        error: function(xhr) {
+            const res = xhr.responseJSON;
+            if (res?.data && typeof res.data === 'object') {
+                showToast(Object.values(res.data).join(' | '), 'error');
+            } else {
+                showToast(res?.message || 'Gagal memperbarui data.', 'error');
+            }
+        }
+    });
+}
+
+// ─── HAPUS KTP ────────────────────────────────────────────
+function hapusKtp(id, nama) {
+    if (!confirm(`Yakin ingin menghapus data KTP atas nama:\n"${nama}"?\n\nTindakan ini tidak dapat dibatalkan.`)) return;
+
+    $.ajax({
+        url: API_URL + '/' + id,
+        method: 'DELETE',
+        success: function(res) {
+            showToast(res.message || 'Data KTP berhasil dihapus!', 'success');
+            loadAllKtp();
+        },
+        error: function(xhr) {
+            showToast(xhr.responseJSON?.message || 'Gagal menghapus data KTP.', 'error');
+        }
+    });
+}
+
+// ─── CLOSE MODAL ON OVERLAY CLICK ─────────────────────────
+$('#editModal').on('click', function(e) {
+    if ($(e.target).is('#editModal')) closeEditModal();
+});
+
+// ─── ENTER KEY on form ─────────────────────────────────────
+$('#nomorKtp, #namaLengkap, #alamat, #tanggalLahir, #jenisKelamin').on('keydown', function(e) {
+    if (e.key === 'Enter') tambahKtp();
+});
+
+// ─── INIT ──────────────────────────────────────────────────
+$(document).ready(function() {
+    loadAllKtp();
+});
+</script>
+</body>
+</html>
